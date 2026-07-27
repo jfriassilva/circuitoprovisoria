@@ -13,6 +13,6 @@ export interface MesData {
 export interface Player {
   nombre: string;
   meses: MesData[];
-  totalAcumulado: number;
+  totalAcumulado: number | null;
   estadoCuotas: string; // ej. "1/6 Pagado"
 }

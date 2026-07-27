@@ -65,9 +65,10 @@ export async function getLeaderboardData(): Promise<Player[]> {
     });
 
     // Calculate totalAcumulado dynamically summing all monthly totals
-    const totalAcumulado = meses.reduce((acc, mes) => {
-      return acc + (mes.total !== null && !isNaN(mes.total) ? mes.total : 0);
-    }, 0);
+    const validMonths = meses.filter(mes => mes.total !== null && !isNaN(mes.total));
+    const totalAcumulado = validMonths.length > 0 
+      ? validMonths.reduce((acc, mes) => acc + mes.total!, 0)
+      : null;
     
     // Calculate estadoCuotas dynamically
     const paidCount = meses.filter(m => m.cuota === 'PAGADO').length;
@@ -82,7 +83,11 @@ export async function getLeaderboardData(): Promise<Player[]> {
 
   // Sort by TOTAL ACUMULADO (lowest is better in golf if it's relative to par, but let's assume standard sorting logic where lower is better or higher is better based on standard points. Wait, "Suma total del score neto del circuito". Net score, lower is better. Let's sort ascending.)
   // Actually, wait, the requirements didn't specify the exact sorting direction. For Golf Net Score, usually lower is better. We'll sort ascending.
-  players.sort((a, b) => a.totalAcumulado - b.totalAcumulado);
+  players.sort((a, b) => {
+    const valA = a.totalAcumulado !== null ? a.totalAcumulado : 9999;
+    const valB = b.totalAcumulado !== null ? b.totalAcumulado : 9999;
+    return valA - valB;
+  });
 
   return players;
 }

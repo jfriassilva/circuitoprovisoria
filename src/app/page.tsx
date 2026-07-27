@@ -61,9 +61,9 @@ export default async function Home() {
         />
         <StatCard
           title="Líder Actual"
-          value={players[0]?.nombre || 'N/A'}
+          value={players[0]?.totalAcumulado !== null ? (players[0]?.nombre || 'N/A') : 'N/A'}
           icon={Trophy}
-          description={`Score Neto: ${players[0]?.totalAcumulado > 0 ? '+' : ''}${players[0]?.totalAcumulado || 0}`}
+          description={`Score Neto: ${players[0]?.totalAcumulado === null ? 'N/A' : (players[0]?.totalAcumulado === 0 ? 'E' : (players[0]?.totalAcumulado > 0 ? '+' : '') + players[0]?.totalAcumulado)}`}
           delay={0.2}
         />
         <StatCard

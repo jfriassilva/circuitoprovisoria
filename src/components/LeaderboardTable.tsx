@@ -90,7 +90,9 @@ export function LeaderboardTable({ players }: LeaderboardTableProps) {
                         {player.estadoCuotas}
                       </Badge>
                       <span className="font-mono text-xl font-bold text-amber-500">
-                        {player.totalAcumulado > 0 ? `+${player.totalAcumulado}` : player.totalAcumulado}
+                        {player.totalAcumulado === null 
+                          ? 'N/A' 
+                          : (player.totalAcumulado === 0 ? 'E' : (player.totalAcumulado > 0 ? `+${player.totalAcumulado}` : player.totalAcumulado))}
                       </span>
                     </div>
                   </div>
@@ -116,7 +118,11 @@ export function LeaderboardTable({ players }: LeaderboardTableProps) {
                   </div>
                   <div className="mt-3 flex justify-between items-center bg-emerald-500/10 p-3 rounded-md border border-emerald-500/20">
                     <span className="text-sm text-emerald-400">Mejores del Mes: {currentMonthData.mej1 ?? '-'} y {currentMonthData.mej2 ?? '-'}</span>
-                    <span className="font-mono font-bold text-emerald-500">Neto: {currentMonthData.total ?? '-'}</span>
+                    <span className="font-mono font-bold text-emerald-500">
+                      Neto: {currentMonthData.total === null 
+                        ? 'N/A' 
+                        : (currentMonthData.total === 0 ? 'E' : (currentMonthData.total > 0 ? `+${currentMonthData.total}` : currentMonthData.total))}
+                    </span>
                   </div>
                 </AccordionContent>
               </AccordionItem>
