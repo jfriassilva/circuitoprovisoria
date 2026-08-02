@@ -75,11 +75,14 @@ export default function ReglamentoPage() {
               <Gift className="w-5 h-5" /> Premios
             </CardTitle>
           </CardHeader>
-          <CardContent className="space-y-2 text-slate-300 text-sm leading-relaxed">
-            <p>Habrá premios hasta el 5to lugar, con posibilidad de agregar más.</p>
+          <CardContent className="space-y-3 text-slate-300 text-sm leading-relaxed">
+            <p>
+              Habrá premios hasta el 5to lugar, con posibilidad de agregar más. Mención especial al premio para el <strong>"Perro"</strong> (último) y <strong>"Perrito"</strong> (penúltimo).
+            </p>
             <p className="font-semibold text-emerald-500 mt-2">Premios Tentativos:</p>
             <ul className="list-disc list-inside space-y-1 ml-2">
               <li>Drive, Bolsa, Putter, Pantalones y Chombas.</li>
+              <li>Premios especiales para Perro (Último) y Perrito (Penúltimo).</li>
               <li>Posibilidad de hacer sorteos en el asado (condición excluyente estar presente en el evento).</li>
             </ul>
           </CardContent>

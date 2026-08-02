@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/accordion';
 import { StatCard } from '@/components/StatCard';
 import { motion, Variants, AnimatePresence } from 'framer-motion';
-import { Info, Calendar, Trophy, DollarSign, Dog } from 'lucide-react';
+import { Info, Calendar, Trophy, DollarSign, Dog, Flame } from 'lucide-react';
 
 interface LeaderboardTableProps {
   players: Player[];
@@ -56,9 +56,14 @@ export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTable
     return valA - valB;
   });
 
-  // Calculate Perro del Mes dynamically for the currently selected month
-  let worstPlayerName = 'N/A';
-  let worstScore = 71; // Only scores strictly > 71 (sobre par) qualify as "Perro"
+  // 1. Calculate Perro y Perrito de la Tabla (Último y Penúltimo puesto acumulado)
+  const playersWithTotal = sortedPlayers.filter(p => p.totalAcumulado !== null);
+  const perroTabla = playersWithTotal.length > 0 ? playersWithTotal[playersWithTotal.length - 1] : null;
+  const perritoTabla = playersWithTotal.length > 1 ? playersWithTotal[playersWithTotal.length - 2] : null;
+
+  // 2. Calculate Peor Tarjeta del Mes (> 71) for selected month
+  let worstCardPlayerName = 'N/A';
+  let worstCardScore = 71;
 
   players.forEach(player => {
     const mes = player.meses.find(m => m.nombreMes === selectedMonth);
@@ -66,9 +71,9 @@ export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTable
       [mes.t1, mes.t2, mes.t3, mes.t4].forEach(score => {
         if (score && score !== 'DQ') {
           const numScore = parseInt(score as string, 10);
-          if (!isNaN(numScore) && numScore > worstScore) {
-            worstScore = numScore;
-            worstPlayerName = player.nombre;
+          if (!isNaN(numScore) && numScore > worstCardScore) {
+            worstCardScore = numScore;
+            worstCardPlayerName = player.nombre;
           }
         }
       });
@@ -78,7 +83,7 @@ export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTable
   return (
     <div className="flex flex-col gap-6">
       {/* Stat Cards section reacting dynamically to selectedMonth */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Pozo Acumulado"
           value={`$${currentPrizePool.toLocaleString('es-AR')}`}
@@ -94,11 +99,37 @@ export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTable
           delay={0.2}
         />
         <StatCard
-          title="Perro del Mes"
-          value={worstScore > 71 ? worstPlayerName : 'N/A'}
+          title="Perro y Perrito (Tabla)"
+          value={
+            perroTabla ? (
+              <div className="flex flex-col gap-0.5 text-xs sm:text-sm font-sans font-semibold text-slate-200">
+                <div className="truncate">
+                  🐶 {perroTabla.nombre}
+                </div>
+                {perritoTabla && (
+                  <div className="truncate text-slate-300">
+                    🐾 {perritoTabla.nombre}
+                  </div>
+                )}
+              </div>
+            ) : (
+              'N/A'
+            )
+          }
           icon={Dog}
-          description={worstScore > 71 ? `${selectedMonth}: ${worstScore} golpes (+${worstScore - 71})` : `${selectedMonth}: Sin tarjetas > 71`}
+          description={
+            perroTabla
+              ? `Último (${formatScore(perroTabla.totalAcumulado)})` + (perritoTabla ? ` / Penúltimo (${formatScore(perritoTabla.totalAcumulado)})` : '')
+              : 'Sin posiciones'
+          }
           delay={0.3}
+        />
+        <StatCard
+          title="Peor Tarjeta del Mes"
+          value={worstCardScore > 71 ? worstCardPlayerName : 'N/A'}
+          icon={Flame}
+          description={worstCardScore > 71 ? `${selectedMonth}: ${worstCardScore} golpes (+${worstCardScore - 71})` : `${selectedMonth}: Sin tarjetas > 71`}
+          delay={0.4}
         />
       </section>
 

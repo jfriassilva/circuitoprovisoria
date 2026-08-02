@@ -4,7 +4,7 @@ import { FadeIn } from '@/components/FadeIn';
 
 interface StatCardProps {
   title: string;
-  value: string | number;
+  value: React.ReactNode;
   icon: LucideIcon;
   description?: string;
   delay?: number;
@@ -21,7 +21,13 @@ export function StatCard({ title, value, icon: Icon, description, delay = 0 }: S
           <Icon className="h-4 w-4 text-emerald-500" />
         </CardHeader>
         <CardContent>
-          <div className="text-2xl font-bold font-mono text-slate-100">{value}</div>
+          <div className={`font-bold text-slate-100 ${
+            typeof value === 'string' && value.length > 25
+              ? 'text-xs sm:text-sm font-sans leading-snug'
+              : (typeof value === 'string' && value.length > 15 ? 'text-base sm:text-lg font-mono' : 'text-2xl font-mono')
+          }`}>
+            {value}
+          </div>
           {description && (
             <p className="text-xs text-slate-500 mt-1">{description}</p>
           )}
