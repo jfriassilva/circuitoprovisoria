@@ -8,11 +8,14 @@ export interface MesData {
   mej2: string | null;
   total: number | null;
   cuota: 'PAGADO' | 'PENDIENTE' | null;
+  isParcial: boolean;
+  tarjetasJugadas: number;
 }
 
 export interface Player {
   nombre: string;
   meses: MesData[];
   totalAcumulado: number | null;
+  totalTarjetasJugadas: number;
   estadoCuotas: string; // ej. "1/6 Pagado"
 }

@@ -48,11 +48,20 @@ export async function getLeaderboardData(): Promise<Player[]> {
       const mej2 = mej2Num !== null ? mej2Num.toString() : null;
       
       const PAR_CANCHA = 71;
-      let total = null;
-      if (mej1Num !== null && mej2Num !== null) {
-        total = (mej1Num - PAR_CANCHA) + (mej2Num - PAR_CANCHA);
+      const tarjetasJugadas = rawScores.length;
+      let total: number | null = null;
+      let isParcial = false;
+
+      if (tarjetasJugadas === 1) {
+        // Con 1 sola tarjeta presentada en el mes, su neto es el score parcial del mes
+        total = mej1Num! - PAR_CANCHA;
+        isParcial = true;
+      } else if (tarjetasJugadas >= 2) {
+        // Con 2 o más tarjetas, se computan ÚNICAMENTE las 2 mejores tarjetas del mes
+        total = (mej1Num! - PAR_CANCHA) + (mej2Num! - PAR_CANCHA);
+        isParcial = false;
       }
-      
+
       const cuotaRaw = row.get(`Cuota ${mes.prefix === 'Septiembre' ? 'Sept' : mes.prefix}`);
       // Consider it paid if it says 'PAGADO', 'si', 'Sí', etc.
       const isPaid = cuotaRaw && cuotaRaw.toString().toLowerCase().trim() === 'si' || cuotaRaw === 'PAGADO';
@@ -60,15 +69,19 @@ export async function getLeaderboardData(): Promise<Player[]> {
 
       return {
         nombreMes: mes.nombre,
-        t1, t2, t3, t4, mej1, mej2, total, cuota
+        t1, t2, t3, t4, mej1, mej2, total, cuota,
+        isParcial,
+        tarjetasJugadas
       };
     });
 
-    // Calculate totalAcumulado dynamically summing all monthly totals
+    // Calculate totalAcumulado dynamically summing all monthly totals (including 1-card partials)
     const validMonths = meses.filter(mes => mes.total !== null && !isNaN(mes.total));
     const totalAcumulado = validMonths.length > 0 
       ? validMonths.reduce((acc, mes) => acc + mes.total!, 0)
       : null;
+
+    const totalTarjetasJugadas = meses.reduce((acc, m) => acc + m.tarjetasJugadas, 0);
     
     // Calculate estadoCuotas dynamically
     const paidCount = meses.filter(m => m.cuota === 'PAGADO').length;
@@ -77,6 +90,7 @@ export async function getLeaderboardData(): Promise<Player[]> {
       nombre: row.get('Jugador') || 'Desconocido',
       meses,
       totalAcumulado,
+      totalTarjetasJugadas,
       estadoCuotas: `${paidCount}/6 Pagado`
     };
   });
