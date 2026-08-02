@@ -32,6 +32,9 @@ export default function ReglamentoPage() {
             <p className="font-semibold text-emerald-400">
               El mínimo de tarjetas para presentar por jugador es de 2 por mes.
             </p>
+            <p className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-md text-amber-300 text-xs sm:text-sm">
+              <strong>Nota sobre tarjetas faltantes:</strong> En caso de no presentar las 2 tarjetas mínimas para el mes, se le cargará automáticamente la peor tarjeta computada del circuito correspondiente a ese mes.
+            </p>
           </CardContent>
         </Card>
 
