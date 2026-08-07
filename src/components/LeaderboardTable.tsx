@@ -18,6 +18,7 @@ import { Info, Calendar, Trophy, DollarSign, Dog, Flame } from 'lucide-react';
 interface LeaderboardTableProps {
   players: Player[];
   currentPrizePool: number;
+  playerHandicaps: Record<string, string>;
 }
 
 const containerVariants: Variants = {
@@ -42,7 +43,7 @@ const formatScore = (score: number | null) => {
   return score > 0 ? `+${score}` : `${score}`;
 };
 
-export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTableProps) {
+export function LeaderboardTable({ players, currentPrizePool, playerHandicaps }: LeaderboardTableProps) {
   const months = ["Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
   const currentMonthIndex = new Date().getMonth() - 6; // 6 is July
   const defaultMonth = currentMonthIndex >= 0 && currentMonthIndex < 6 ? months[currentMonthIndex] : "Julio";
@@ -195,7 +196,14 @@ export function LeaderboardTable({ players, currentPrizePool }: LeaderboardTable
                               <span className="font-mono text-xl font-bold text-emerald-500 w-6 text-center">
                                 {index + 1}
                               </span>
-                              <span className="font-semibold text-base sm:text-lg">{player.nombre}</span>
+                              <span className="font-semibold text-base sm:text-lg">
+                                {player.nombre}
+                                {playerHandicaps[player.nombre] && (
+                                  <span className="ml-2 text-sm text-slate-400 font-normal">
+                                    ({playerHandicaps[player.nombre]})
+                                  </span>
+                                )}
+                              </span>
                             </div>
                             
                             <div className="flex items-center gap-2 sm:gap-4">

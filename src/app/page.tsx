@@ -1,11 +1,13 @@
 import { getLeaderboardData } from '@/lib/google-sheets';
+import { getHandicaps } from '@/lib/handicaps';
 import { LeaderboardTable } from '@/components/LeaderboardTable';
 import { BottomNav } from '@/components/BottomNav';
 
-export const revalidate = 60; // ISR cache for 60 seconds
+export const revalidate = 60; // ISR cache for 60 seconds for page, handicaps cache has its own duration
 
 export default async function Home() {
   const players = await getLeaderboardData();
+  const playerHandicaps = await getHandicaps();
 
   // Calculate total paid quotas to compute current prize pool
   let totalPaidQuotas = 0;
@@ -29,7 +31,7 @@ export default async function Home() {
         <p className="text-slate-400">Torneo Anual de Golf</p>
       </header>
 
-      <LeaderboardTable players={players} currentPrizePool={currentPrizePool} />
+      <LeaderboardTable players={players} currentPrizePool={currentPrizePool} playerHandicaps={playerHandicaps} />
 
       <BottomNav />
     </main>
