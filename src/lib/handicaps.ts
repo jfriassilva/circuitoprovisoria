@@ -44,19 +44,19 @@ async function fetchHandicap(matricula: string): Promise<string> {
       cache: 'no-store'
     });
     
-    if (!res.ok) return 'N/A';
+    if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
     
     const html = await res.text();
     const $ = cheerio.load(html);
     
     const playerLink = $(`a[href*="strValor=${matricula}"]`);
-    if (playerLink.length === 0) return 'N/A';
+    if (playerLink.length === 0) return 'N/A'; // Si no existe el jugador, sí devolvemos N/A
     
     const tdHandicap = playerLink.closest('td').next('td');
     return tdHandicap.find('span').text().trim();
   } catch (e) {
     console.error(`Error fetching handicap for ${matricula}:`, e);
-    return 'N/A';
+    throw e; // Lanzamos el error para que Next.js no cachee un resultado fallido
   }
 }
 
