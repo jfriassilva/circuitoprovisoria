@@ -64,7 +64,7 @@ export default function ReglamentoPage() {
               Suma que se abonará en CASH (salvo que algún participante sin persecución fiscal ofrezca alguna cuenta para acumular el dinero).
             </p>
             <p>
-              Dando una suma total de: <strong className="text-emerald-500">$4.860.000 ARS</strong>, los cuales serán destinados 100% a la compra de los respectivos premios para los ganadores y el saldo restante a la contratación de la música en vivo del asado de fin de año.
+              Dando una suma total de: <strong className="text-emerald-500">$4.320.000 ARS</strong>, los cuales serán destinados 100% a la compra de los respectivos premios para los ganadores y el saldo restante a la contratación de la música en vivo del asado de fin de año.
             </p>
           </CardContent>
         </Card>

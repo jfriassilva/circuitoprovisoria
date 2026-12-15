@@ -89,7 +89,7 @@ export function LeaderboardTable({ players, currentPrizePool, playerHandicaps }:
           title="Pozo Acumulado"
           value={`$${currentPrizePool.toLocaleString('es-AR')}`}
           icon={DollarSign}
-          description="Meta: $4.860.000 ARS"
+          description="Meta: $4.320.000 ARS"
           delay={0.1}
         />
         <StatCard
