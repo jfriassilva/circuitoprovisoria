@@ -1,6 +1,6 @@
 import { BottomNav } from '@/components/BottomNav';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { BookOpen, FileText, DollarSign, Gift, Info } from 'lucide-react';
+import { BookOpen, FileText, DollarSign, Gift, Info, Users } from 'lucide-react';
 
 export default function ReglamentoPage() {
   return (
@@ -85,6 +85,22 @@ export default function ReglamentoPage() {
               <li>Premios especiales para Perro (Último) y Perrito (Penúltimo).</li>
               <li>Posibilidad de hacer sorteos en el asado (condición excluyente estar presente en el evento).</li>
             </ul>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-slate-900/50 backdrop-blur border-slate-800">
+          <CardHeader>
+            <CardTitle className="text-lg flex items-center gap-2 text-emerald-400">
+              <Users className="w-5 h-5" /> Asado de Fin de Año
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4 text-slate-300 text-sm leading-relaxed">
+            <p>
+              El ingreso al asado de cierre es <strong className="text-emerald-500">exclusivo para los 24 jugadores inscriptos</strong> en el torneo. Por regla general, no está permitido asistir con invitados ni acompañantes externos al circuito.
+            </p>
+            <p className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-md text-amber-300 text-xs sm:text-sm">
+              <strong>Excepciones:</strong> En caso de querer invitar a alguien externo, se deberá presentar previamente la propuesta del invitado, la cual se someterá a votación y requerirá <strong>decisión unánime de la HCD</strong> para ser aprobada.
+            </p>
           </CardContent>
         </Card>
 
