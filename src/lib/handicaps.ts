@@ -28,50 +28,66 @@ const playersConfig = [
   { name: 'Santiago Nougues', matricula: '167243' }
 ];
 
-async function fetchHandicap(matricula: string): Promise<string> {
+async function fetchHandicap(matricula: string, retries = 2): Promise<string> {
   const params = new URLSearchParams();
   params.append('TxtNroMatricula', matricula);
-  
-  try {
-    const res = await fetch('https://www.vistagolf.com.ar/Handicap/FiltroArg.asp', {
-      method: 'POST',
-      body: params,
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
-      },
-      // Important to not let fetch cache POST requests aggressively on its own in some nextjs versions
-      cache: 'no-store'
-    });
-    
-    if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
-    
-    const html = await res.text();
-    const $ = cheerio.load(html);
-    
-    const playerLink = $(`a[href*="strValor=${matricula}"]`);
-    if (playerLink.length === 0) return 'N/A'; // Si no existe el jugador, sí devolvemos N/A
-    
-    const tdHandicap = playerLink.closest('td').next('td');
-    return tdHandicap.find('span').text().trim();
-  } catch (e) {
-    console.error(`Error fetching handicap for ${matricula}:`, e);
-    throw e; // Lanzamos el error para que Next.js no cachee un resultado fallido
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch('https://www.vistagolf.com.ar/Handicap/FiltroArg.asp', {
+        method: 'POST',
+        body: params,
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+        },
+        signal: AbortSignal.timeout(8000),
+        // Important to not let fetch cache POST requests aggressively on its own in some nextjs versions
+        cache: 'no-store'
+      });
+
+      if (!res.ok) throw new Error(`HTTP Error: ${res.status}`);
+
+      const html = await res.text();
+      const $ = cheerio.load(html);
+
+      const playerLink = $(`a[href*="strValor=${matricula}"]`);
+      if (playerLink.length === 0) return 'N/A';
+
+      const tdHandicap = playerLink.closest('td').next('td');
+      return tdHandicap.find('span').text().trim();
+    } catch (e) {
+      if (attempt < retries) {
+        await new Promise((resolve) => setTimeout(resolve, 300 * (attempt + 1)));
+        continue;
+      }
+      console.error(`Error fetching handicap for ${matricula}:`, e);
+      return ''; // Fallback graceful para no romper el build/prerender si vistagolf corta la conexión
+    }
   }
+
+  return '';
 }
 
 export const getHandicaps = unstable_cache(
   async () => {
-    const results = await Promise.all(
-      playersConfig.map(async (p) => {
-        const handicap = await fetchHandicap(p.matricula);
-        return { name: p.name, handicap };
-      })
-    );
-
     const handicapMap: Record<string, string> = {};
-    for (const r of results) {
-      handicapMap[r.name] = r.handicap;
+    const batchSize = 4;
+
+    for (let i = 0; i < playersConfig.length; i += batchSize) {
+      const batch = playersConfig.slice(i, i + batchSize);
+      const results = await Promise.all(
+        batch.map(async (p) => {
+          const handicap = await fetchHandicap(p.matricula);
+          return { name: p.name, handicap };
+        })
+      );
+
+      for (const r of results) {
+        if (r.handicap) {
+          handicapMap[r.name] = r.handicap;
+        }
+      }
     }
 
     return handicapMap;
